@@ -4,6 +4,8 @@
     <string name="app_name">Vibramusic</string>
     <string name="island_accessibility_description">Menampilkan Dynamic Island pemutar musik di atas aplikasi lain.</string>
     <string name="island_accessibility_summary">Dynamic Island Vibramusic</string>
+    <string name="island_settings_title">Dynamic Island (di luar app)</string>
+    <string name="island_settings_desc">Buka Aksesibilitas sistem lalu aktifkan Vibramusic</string>
     <string name="app_name_tv">Vibramusic TV</string>
     <string name="update_channel_desc">App update notifications</string>
     <string name="update_channel_name">Updates</string>
