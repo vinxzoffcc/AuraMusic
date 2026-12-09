@@ -2,6 +2,8 @@
 <resources>
     <!-- App name -->
     <string name="app_name">Vibramusic</string>
+    <string name="island_accessibility_description">Menampilkan Dynamic Island pemutar musik di atas aplikasi lain.</string>
+    <string name="island_accessibility_summary">Dynamic Island Vibramusic</string>
     <string name="app_name_tv">Vibramusic TV</string>
     <string name="update_channel_desc">App update notifications</string>
     <string name="update_channel_name">Updates</string>

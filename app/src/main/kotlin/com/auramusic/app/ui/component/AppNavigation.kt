@@ -5,27 +5,49 @@
 
 package com.auramusic.app.ui.component
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.auramusic.app.ui.screens.Screens
 
 @Immutable
@@ -90,6 +112,12 @@ fun AppNavigationRail(
     }
 }
 
+/**
+ * Floating, glassy bottom navigation. Instead of a bar glued to the screen edge, this
+ * draws a rounded "pill" inset from the sides with a soft translucent surface. The
+ * selected item is marked by a highlight that slides between positions, and every item
+ * dips a little when pressed so taps feel responsive.
+ */
 @Composable
 fun AppNavigationBar(
     navigationItems: List<Screens>,
@@ -99,40 +127,125 @@ fun AppNavigationBar(
     pureBlack: Boolean = false,
     slimNav: Boolean = false,
 ) {
-    val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+    if (navigationItems.isEmpty()) return
 
-    NavigationBar(
-        modifier = modifier.liquidGlass(),
-        containerColor = Color.Transparent,
-        contentColor = contentColor
+    val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+    val highlightColor = if (pureBlack) {
+        Color.White.copy(alpha = 0.16f)
+    } else {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        navigationItems.forEach { screen ->
-            val isSelected = remember(currentRoute, screen.route) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(if (slimNav) 48.dp else 64.dp)
+                .liquidGlass(RoundedCornerShape(30.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val itemWidth = maxWidth / navigationItems.size
+            val selectedIndex = navigationItems.indexOfFirst { screen ->
                 isRouteSelected(currentRoute, screen.route, navigationItems)
             }
-            val iconRes = remember(isSelected, screen) {
-                if (isSelected) screen.iconIdActive else screen.iconIdInactive
-            }
-            
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onItemClick(screen, isSelected) },
-                icon = {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = stringResource(screen.titleId)
-                    )
-                },
-                label = if (!slimNav) {
-                    {
-                        Text(
-                            text = stringResource(screen.titleId),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                } else null
+
+            // The highlight slides horizontally from one item to the next.
+            val indicatorOffset by animateDpAsState(
+                targetValue = itemWidth * selectedIndex.coerceAtLeast(0),
+                animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
+                label = "navIndicatorOffset",
             )
+            val indicatorAlpha by animateFloatAsState(
+                targetValue = if (selectedIndex >= 0) 1f else 0f,
+                animationSpec = tween(durationMillis = 220),
+                label = "navIndicatorAlpha",
+            )
+
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(itemWidth)
+                    .fillMaxHeight()
+                    .padding(horizontal = 8.dp, vertical = 7.dp)
+                    .alpha(indicatorAlpha)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(highlightColor),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                navigationItems.forEach { screen ->
+                    val isSelected = isRouteSelected(currentRoute, screen.route, navigationItems)
+                    val iconRes = if (isSelected) screen.iconIdActive else screen.iconIdInactive
+                    GlassNavItem(
+                        selected = isSelected,
+                        iconRes = iconRes,
+                        label = stringResource(screen.titleId),
+                        showLabel = !slimNav,
+                        contentColor = contentColor,
+                        onClick = { onItemClick(screen, isSelected) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassNavItem(
+    selected: Boolean,
+    iconRes: Int,
+    label: String,
+    showLabel: Boolean,
+    contentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = tween(durationMillis = 140),
+        label = "navItemScale",
+    )
+    val activeColor = if (selected) MaterialTheme.colorScheme.primary else contentColor
+
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = label,
+                tint = activeColor,
+                modifier = Modifier.size(24.dp),
+            )
+            if (showLabel) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = label,
+                    color = activeColor,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

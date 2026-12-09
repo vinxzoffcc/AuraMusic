@@ -281,6 +281,20 @@
         </service>
 
         <service
+            android:name=".island.VibraIslandAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/vibra_island_accessibility" />
+        </service>
+
+        <service
             android:name=".video.VideoDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

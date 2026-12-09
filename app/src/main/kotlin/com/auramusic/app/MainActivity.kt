@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -168,7 +167,6 @@ import com.auramusic.app.playback.MusicService.MusicBinder
 import com.auramusic.app.playback.PlayerConnection
 import com.auramusic.app.playback.queues.YouTubeQueue
 import com.auramusic.app.ui.component.AccountSettingsDialog
-import com.auramusic.app.ui.component.AppDynamicIsland
 import com.auramusic.app.ui.component.AppNavigationBar
 import com.auramusic.app.ui.component.AppNavigationRail
 import com.auramusic.app.ui.component.BottomSheetMenu
@@ -609,7 +607,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.ON)
         val isSystemInDarkTheme = isSystemInDarkTheme()
         val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
             if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
@@ -619,7 +617,7 @@ class MainActivity : ComponentActivity() {
             setSystemBarAppearance(useDarkTheme)
         }
 
-        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
+        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = true)
         val pureBlack = remember(pureBlackEnabled, useDarkTheme) {
             pureBlackEnabled && useDarkTheme
         }
@@ -770,7 +768,7 @@ class MainActivity : ComponentActivity() {
 
                 // Navigation items
                 val navigationItems = remember {
-                    listOf(Screens.Home, Screens.Videos, Screens.Library, Screens.Profile)
+                    Screens.MainScreens
                 }
                 
                 val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
@@ -1473,17 +1471,6 @@ class MainActivity : ComponentActivity() {
                      }
                     VideoPlayerOverlay(
                         onChannelClick = onChannelClick,
-                    )
-                }
-
-                // Dynamic Island for the currently playing song, pinned top-center.
-                playerConnection?.let { connection ->
-                    AppDynamicIsland(
-                        playerConnection = connection,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .padding(top = 8.dp),
                     )
                 }
 
