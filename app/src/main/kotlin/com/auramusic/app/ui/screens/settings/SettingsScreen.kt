@@ -10,37 +10,65 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import com.auramusic.innertube.utils.parseCookieString
 import com.auramusic.app.BuildConfig
 import com.auramusic.app.LocalChangelogState
 import com.auramusic.app.LocalPlayerAwareWindowInsets
 import com.auramusic.app.R
+import com.auramusic.app.constants.InnerTubeCookieKey
+import com.auramusic.app.constants.InnerTubeOAuthTokenKey
+import com.auramusic.app.ui.component.GoogleAccountCard
 import com.auramusic.app.ui.component.IconButton
 import com.auramusic.app.ui.component.Material3SettingsGroup
 import com.auramusic.app.ui.component.Material3SettingsItem
+import com.auramusic.app.ui.component.YouTubeMusicAccountCard
+import com.auramusic.app.ui.screens.LoginPopup
 import com.auramusic.app.ui.utils.backToMain
 import com.auramusic.app.constants.UpdateVariantKey
 import com.auramusic.app.constants.UpdateArchitectureKey
 import com.auramusic.app.utils.Updater
 import com.auramusic.app.utils.rememberPreference
+import com.auramusic.app.viewmodels.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +84,24 @@ fun SettingsScreen(
     val (updateArchitecture, _) = rememberPreference(UpdateArchitectureKey, "automatic")
     val isAndroid12OrLater = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+    val (innerTubeCookie, _) = rememberPreference(InnerTubeCookieKey, "")
+    val (innerTubeOAuthToken, _) = rememberPreference(InnerTubeOAuthTokenKey, "")
+    val isLoggedIn = remember(innerTubeCookie, innerTubeOAuthToken) {
+        "SAPISID" in parseCookieString(innerTubeCookie) || innerTubeOAuthToken.isNotBlank()
+    }
+    val homeViewModel: HomeViewModel = hiltViewModel()
+    val accountName by homeViewModel.accountName.collectAsState()
+    val accountImageUrl by homeViewModel.accountImageUrl.collectAsState()
+    var showLoginPopup by remember { mutableStateOf(false) }
+
+    val onYouTubeMusicClick = {
+        if (isLoggedIn) {
+            navController.navigate("account")
+        } else {
+            showLoginPopup = true
+        }
+    }
+
     Column(
         Modifier
             .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
@@ -69,6 +115,80 @@ fun SettingsScreen(
                 )
             )
         )
+
+        // Account and sync Section
+        Text(
+            text = stringResource(R.string.account_and_sync),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)
+        )
+
+        if (isLoggedIn) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable { navController.navigate("account") }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (accountImageUrl != null) {
+                        AsyncImage(
+                            model = accountImageUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.person),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = accountName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+        }
+
+        YouTubeMusicAccountCard(
+            isLoggedIn = isLoggedIn,
+            onCardClick = onYouTubeMusicClick,
+            onActionClick = onYouTubeMusicClick
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        GoogleAccountCard(
+            onCardClick = { showLoginPopup = true },
+            onActionClick = { showLoginPopup = true }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         // User Interface Section
         Material3SettingsGroup(
@@ -257,4 +377,8 @@ fun SettingsScreen(
             }
         }
     )
+
+    if (showLoginPopup) {
+        LoginPopup(onDismiss = { showLoginPopup = false })
+    }
 }

@@ -1222,4 +1222,15 @@
     <string name="hidden_playlists_empty">No hidden playlists</string>
     <string name="playlist_hidden">Playlist hidden</string>
     <string name="playlist_unhidden">Playlist is visible again</string>
+    <!-- Profile (Kamu) hub and account sync -->
+    <string name="you">Kamu</string>
+    <string name="account_and_sync">Akun dan sinkron</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="google">Google</string>
+    <string name="sign_in_with_google">Masuk dengan akun Google</string>
+    <string name="sync_library_and_playlist">Sinkronkan pustaka dan playlist</string>
+    <string name="streak_zero_title">0 hari berturut-turut</string>
+    <string name="streak_hint">Putar satu lagu untuk memulai streak</string>
+    <string name="recap">Recap</string>
+    <string name="music_recognition">Kenali musik</string>
 </resources>

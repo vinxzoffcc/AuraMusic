@@ -38,7 +38,14 @@ sealed class Screens(
         route = "library"
     )
 
+    object Profile : Screens(
+        titleId = R.string.you,
+        iconIdInactive = R.drawable.person,
+        iconIdActive = R.drawable.account,
+        route = "profile"
+    )
+
     companion object {
-        val MainScreens = listOf(Home, Videos, Library)
+        val MainScreens = listOf(Home, Videos, Library, Profile)
     }
 }

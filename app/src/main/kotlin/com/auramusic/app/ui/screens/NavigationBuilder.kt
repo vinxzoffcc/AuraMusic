@@ -103,6 +103,10 @@ fun NavGraphBuilder.navigationBuilder(
         VideosScreen(navController)
     }
 
+    composable("profile") {
+        ProfileScreen(navController)
+    }
+
     composable(
         route = "video_search/{query}",
         arguments = listOf(
