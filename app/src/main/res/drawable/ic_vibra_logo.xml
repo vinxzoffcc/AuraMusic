@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:height="108dp"
+    android:width="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Latar belakang kotak hitam membulat -->
+    <path
+        android:pathData="M96,0 L416,0 A96,96 0 0 1 512,96 L512,416 A96,96 0 0 1 416,512 L96,512 A96,96 0 0 1 0,416 L0,96 A96,96 0 0 1 96,0 Z"
+        android:fillColor="#FF000000" />
+    <!-- Gelombang putih -->
+    <path
+        android:pathData="M140,300 C185,198 213,198 256,300 C299,198 327,198 372,300"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="30"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M140,300 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M372,300 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0"
+        android:fillColor="#FFFFFFFF" />
+</vector>

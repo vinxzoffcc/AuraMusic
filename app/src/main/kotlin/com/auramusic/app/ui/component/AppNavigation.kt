@@ -99,12 +99,11 @@ fun AppNavigationBar(
     pureBlack: Boolean = false,
     slimNav: Boolean = false,
 ) {
-    val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
     val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-    
+
     NavigationBar(
-        modifier = modifier,
-        containerColor = containerColor,
+        modifier = modifier.liquidGlass(),
+        containerColor = Color.Transparent,
         contentColor = contentColor
     ) {
         navigationItems.forEach { screen ->

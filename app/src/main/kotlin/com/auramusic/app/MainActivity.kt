@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -167,6 +168,7 @@ import com.auramusic.app.playback.MusicService.MusicBinder
 import com.auramusic.app.playback.PlayerConnection
 import com.auramusic.app.playback.queues.YouTubeQueue
 import com.auramusic.app.ui.component.AccountSettingsDialog
+import com.auramusic.app.ui.component.AppDynamicIsland
 import com.auramusic.app.ui.component.AppNavigationBar
 import com.auramusic.app.ui.component.AppNavigationRail
 import com.auramusic.app.ui.component.BottomSheetMenu
@@ -175,6 +177,7 @@ import com.auramusic.app.ui.component.LocalBottomSheetPageState
 import com.auramusic.app.ui.component.LocalMenuState
 import com.auramusic.app.ui.component.rememberBottomSheetState
 import com.auramusic.app.ui.component.shimmer.ShimmerTheme
+import com.auramusic.app.ui.component.VibraSplash
 import com.auramusic.app.ui.menu.YouTubeSongMenu
 import com.auramusic.app.ui.player.BottomSheetPlayer
 import com.auramusic.app.ui.screens.Screens
@@ -691,6 +694,9 @@ class MainActivity : ComponentActivity() {
                 val windowsInsets = WindowInsets.systemBars
                 val bottomInset = with(density) { windowsInsets.getBottom(density).toDp() }
                 val bottomInsetDp = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+
+                // Animated intro overlay shown once when the app first composes.
+                var showSplash by remember { mutableStateOf(true) }
 
                 val navController = rememberNavController()
                 val homeViewModel: HomeViewModel = hiltViewModel()
@@ -1468,6 +1474,26 @@ class MainActivity : ComponentActivity() {
                     VideoPlayerOverlay(
                         onChannelClick = onChannelClick,
                     )
+                }
+
+                // Dynamic Island for the currently playing song, pinned top-center.
+                playerConnection?.let { connection ->
+                    AppDynamicIsland(
+                        playerConnection = connection,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .padding(top = 8.dp),
+                    )
+                }
+
+                // Intro splash rendered last so it sits on top of everything.
+                AnimatedVisibility(
+                    visible = showSplash,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    VibraSplash(onFinished = { showSplash = false })
                 }
             }
         }

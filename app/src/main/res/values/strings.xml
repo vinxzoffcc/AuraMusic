@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App name -->
-    <string name="app_name">Vibra</string>
-    <string name="app_name_tv">Vibra TV</string>
+    <string name="app_name">Vibramusic</string>
+    <string name="app_name_tv">Vibramusic TV</string>
     <string name="update_channel_desc">App update notifications</string>
     <string name="update_channel_name">Updates</string>
     <string name="new_releases_channel_desc">New release notifications for subscribed artists</string>
@@ -426,7 +426,7 @@
     <string name="queue_all_songs">All songs</string>
     <string name="queue_searched_songs">Searched songs</string>
     <!-- Notification name -->
-    <string name="music_player">AuraMusic</string>
+    <string name="music_player">Vibramusic</string>
     <string name="video_player">Video player</string>
     <string name="video_player_pip">Picture in picture</string>
     <string name="video_player_pip_not_supported">Picture in picture is not available on this device</string>
@@ -806,18 +806,18 @@
     <string name="column_label">Column %d</string>
     <!-- Discord -->
     <string name="discord_integration">Discord Integration</string>
-    <string name="discord_information">AuraMusic uses the KizzyRPC library to set your Discord account\'s status. This involves using the Discord Gateway connection, which may be considered a violation of Discord\'s TOS. However, there are no known cases of user accounts being suspended for this reason. Use at your own risk.\nAuraMusic will only extract your token, and everything else is stored locally.</string>
+    <string name="discord_information">Vibramusic uses the KizzyRPC library to set your Discord account\'s status. This involves using the Discord Gateway connection, which may be considered a violation of Discord\'s TOS. However, there are no known cases of user accounts being suspended for this reason. Use at your own risk.\nVibramusic will only extract your token, and everything else is stored locally.</string>
     <string name="dismiss">Dismiss</string>
     <string name="options">Options</string>
     <string name="preview">Preview</string>
     <string name="enable_discord_rpc">Enable Rich Presence</string>
     <string name="discord_use_details">Use details field</string>
     <string name="discord_use_details_description">Show current song in Discord details</string>
-    <string name="listening_to_auramusic">Listening to AuraMusic</string>
+    <string name="listening_to_auramusic">Listening to Vibramusic</string>
     <string name="listen_on_youtube_music">Listen on YouTube Music</string>
-    <string name="watching_auramusic">Watching AuraMusic</string>
+    <string name="watching_auramusic">Watching Vibramusic</string>
     <string name="watch_on_youtube">Watch on YouTube</string>
-    <string name="visit_auramusic">Visit AuraMusic</string>
+    <string name="visit_auramusic">Visit Vibramusic</string>
     <!-- Last.fm -->
     <string name="lastfm_integration">Last.fm Integration</string>
     <string name="username">Username</string>
@@ -926,7 +926,7 @@
     <string name="tap_to_recognize">Tap to recognize</string>
     <string name="listening">Listening…</string>
     <string name="processing">Processing…</string>
-    <string name="play_on_app">Play on AuraMusic</string>
+    <string name="play_on_app">Play on Vibramusic</string>
     <string name="re_listen">Listen again</string>
     <string name="no_match_found">No match found</string>
     <string name="try_again">Try again</string>
@@ -963,9 +963,9 @@
     <string name="wrapped_intro_title">Your month in music</string>
     <string name="wrapped_intro_subtitle">Discover your top songs, artists, and more</string>
     <string name="wrapped_intro_button">See my %s</string>
-    <string name="wrapped_logo_content_description">AuraMusic Wrapped</string>
+    <string name="wrapped_logo_content_description">Vibramusic Wrapped</string>
     <string name="wrapped_thank_you">Thank you for listening</string>
-    <string name="wrapped_special_thanks">Special thanks to you for supporting AuraMusic!</string>
+    <string name="wrapped_special_thanks">Special thanks to you for supporting Vibramusic!</string>
     <string name="wrapped_close">Close</string>
     <string name="wrapped_total_songs_title">Total songs listened</string>
     <string name="wrapped_total_songs_subtitle">%d songs</string>
@@ -1079,7 +1079,7 @@
     <!-- Release notes -->
     <string name="release_notes">Release notes</string>
     <!-- Crash reporter -->
-    <string name="crash_title">AuraMusic has crashed</string>
+    <string name="crash_title">Vibramusic has crashed</string>
     <string name="crash_description">An unexpected error occurred</string>
     <string name="crash_no_log">No log available</string>
     <string name="crash_report_subject">Crash report</string>
@@ -1203,7 +1203,7 @@
     <string name="liked_videos">Liked videos</string>
     <string name="saved_videos">Saved videos</string>
     <string name="lock_screen_player">Lock screen player</string>
-    <string name="lock_screen_player_desc">Show AuraMusic\'s own player on the lock screen while music plays. Tap it to expand.</string>
+    <string name="lock_screen_player_desc">Show Vibramusic\'s own player on the lock screen while music plays. Tap it to expand.</string>
     <string name="lock_screen_player_lyrics">Show lyrics on lock screen</string>
     <string name="lock_screen_player_lyrics_desc">Synced lyrics in the expanded lock screen player</string>
     <string name="lock_screen_player_permission">Allow display over other apps</string>
@@ -1212,7 +1212,7 @@
     <string name="lock_screen_player_aod_desc">Keep a dim clock and the playing song on screen while music plays. Uses more battery.</string>
     <string name="lock_screen_player_collapse">Collapse</string>
     <string name="lock_screen_player_this_phone">This phone</string>
-    <string name="lock_screen_player_open_app">Unlock and open AuraMusic</string>
+    <string name="lock_screen_player_open_app">Unlock and open Vibramusic</string>
     <string name="hide_playlist">Hide playlist</string>
     <string name="hide">Hide</string>
     <string name="unhide">Unhide</string>

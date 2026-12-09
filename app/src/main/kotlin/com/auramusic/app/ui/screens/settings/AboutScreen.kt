@@ -152,7 +152,7 @@ fun AboutScreen(
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = "AuraMusic Logo",
+                    contentDescription = "Vibramusic Logo",
                     modifier = Modifier
                         .size(if (isTablet) 140.dp else 100.dp)
                         .clip(CircleShape)
@@ -161,9 +161,9 @@ fun AboutScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // App Name - AuraMusic (dynamic Material theme color)
+            // App Name - Vibramusic (dynamic Material theme color)
             Text(
-                text = "AuraMusic",
+                text = "Vibramusic",
                 style = if (isTablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
@@ -230,7 +230,7 @@ fun AboutScreen(
 
             // Developer
             Text(
-                text = "Developed by chila254",
+                text = "Developed by Vinz",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -247,7 +247,7 @@ fun AboutScreen(
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Text(
-                    text = "AuraMusic is a feature-rich music player for Android that brings you the best music experience with support for streaming, local playback, YouTube integration, and more.",
+                    text = "Vibramusic is a feature-rich music player for Android that brings you the best music experience with support for streaming, local playback, YouTube integration, and more.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -284,8 +284,8 @@ fun AboutScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Image(
-                            painter = painterResource(R.drawable.chila254_profile),
-                            contentDescription = "chila254",
+                            painter = painterResource(R.drawable.ic_vibra_logo),
+                            contentDescription = "Vinz",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .size(100.dp)
@@ -295,7 +295,7 @@ fun AboutScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "chila254",
+                                text = "Vinz",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -320,7 +320,7 @@ fun AboutScreen(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier
                                 .size(44.dp)
-                                .clickable { uriHandler.openUri("https://github.com/chila254") }
+                                .clickable { uriHandler.openUri("https://github.com/vinxzoffcc") }
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Icon(
@@ -503,7 +503,7 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "If you enjoy AuraMusic, you can support its development with a one-time or recurring donation.",
+                        text = "If you enjoy Vibramusic, you can support its development with a one-time or recurring donation.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -627,122 +627,6 @@ fun AboutScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // ==================== Connect / Community Section (grouped like Support) ====================
-            Text(
-                text = "Connect & Community",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.align(Alignment.Start)
-            )
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                ),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    // GitHub
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { uriHandler.openUri("https://github.com/TeamAuraMusic/AuraMusic") }
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                Icon(
-                                    painter = painterResource(R.drawable.github),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("GitHub", fontWeight = FontWeight.SemiBold)
-                            Text("View source code & report issues", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-
-                    // Discord
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { uriHandler.openUri("https://discord.gg/H6Nvy6Fs7Z") }
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                Icon(
-                                    painter = painterResource(R.drawable.discord),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Discord", fontWeight = FontWeight.SemiBold)
-                            Text("Join our community", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-
-                    // Telegram
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { uriHandler.openUri("https://t.me/AuraMusicUpdates") }
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                Icon(
-                                    painter = painterResource(R.drawable.telegram),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Telegram", fontWeight = FontWeight.SemiBold)
-                            Text("Get updates & news", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

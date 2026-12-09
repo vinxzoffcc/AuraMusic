@@ -105,6 +105,7 @@ import com.auramusic.app.listentogether.ListenTogetherManager
 import com.auramusic.app.models.MediaMetadata
 import com.auramusic.app.playback.CastConnectionHandler
 import com.auramusic.app.playback.PlayerConnection
+import com.auramusic.app.ui.component.liquidGlass
 import com.auramusic.app.ui.screens.settings.DarkMode
 import com.auramusic.app.ui.utils.resize
 import com.auramusic.app.utils.rememberEnumPreference
@@ -331,9 +332,7 @@ private fun NewMiniPlayer(
                 .then(if (isTabletLandscape) Modifier.width(500.dp).align(Alignment.Center) else Modifier.fillMaxWidth())
                 .height(miniPlayerHeight.dp)
                 .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
-                .clip(RoundedCornerShape(miniPlayerCornerRadius.dp))
-                .background(color = backgroundColor)
-                .border(1.dp, outlineColor.copy(alpha = 0.3f), RoundedCornerShape(miniPlayerCornerRadius.dp))
+                .liquidGlass(RoundedCornerShape(miniPlayerCornerRadius.dp))
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
