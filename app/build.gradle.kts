@@ -26,7 +26,7 @@ android {
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.auramusic.app"
+        applicationId = "com.vibra.music"
         minSdk = 23
         targetSdk = 36
         versionCode = sharedVersionCode
