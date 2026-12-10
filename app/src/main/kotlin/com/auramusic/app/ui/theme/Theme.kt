@@ -114,10 +114,39 @@ fun Bitmap.extractGradientColors(): List<Color> {
         listOf(Color(0xFF595959), Color(0xFF0D0D0D))
 }
 
+/**
+ * The "pure black" mode is also the app's monochrome look: a black canvas, white
+ * accents and neutral grey surfaces, so the UI stops picking up wallpaper / album-art
+ * colours and reads like the reference (white play buttons, grey cards on black).
+ */
 fun ColorScheme.pureBlack(apply: Boolean) =
     if (apply) copy(
+        primary = Color.White,
+        onPrimary = Color.Black,
+        primaryContainer = Color(0xFF2A2A2A),
+        onPrimaryContainer = Color.White,
+        secondary = Color(0xFFD0D0D0),
+        onSecondary = Color.Black,
+        secondaryContainer = Color(0xFF242424),
+        onSecondaryContainer = Color.White,
+        tertiary = Color(0xFFE0E0E0),
+        onTertiary = Color.Black,
+        background = Color.Black,
+        onBackground = Color.White,
         surface = Color.Black,
-        background = Color.Black
+        onSurface = Color.White,
+        surfaceVariant = Color(0xFF1A1A1A),
+        onSurfaceVariant = Color(0xFFA8A8A8),
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = Color(0xFF0E0E0E),
+        surfaceContainer = Color(0xFF161616),
+        surfaceContainerHigh = Color(0xFF1E1E1E),
+        surfaceContainerHighest = Color(0xFF282828),
+        outline = Color(0xFF3A3A3A),
+        outlineVariant = Color(0xFF2A2A2A),
+        inverseSurface = Color.White,
+        inverseOnSurface = Color.Black,
+        inversePrimary = Color.Black,
     ) else this
 
 val ColorSaver = object : Saver<Color, Int> {

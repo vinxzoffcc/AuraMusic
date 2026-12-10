@@ -256,6 +256,51 @@ fun HomeScreen(
     val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
     val homeLayoutMode by rememberEnumPreference(HomeLayoutModeKey, defaultValue = HomeLayoutMode.GRID)
     val currentGridHeight = if (gridItemSize == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
+    // Shared "Acak" (shuffle) action: plays a random song/album from the user's library or
+    // their YouTube feed. Used by both the header pill and the floating shuffle button.
+    val onShuffle: () -> Unit = {
+        if (allLocalItems.isEmpty() && allYtItems.isEmpty()) {
+            Unit
+        } else {
+            val local = when {
+                allLocalItems.isNotEmpty() && allYtItems.isNotEmpty() -> Random.nextFloat() < 0.5
+                allLocalItems.isNotEmpty() -> true
+                else -> false
+            }
+            scope.launch(Dispatchers.Main) {
+                if (local) {
+                    when (val luckyItem = allLocalItems.random()) {
+                        is Song -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
+                        is Album -> {
+                            val albumWithSongs = withContext(Dispatchers.IO) {
+                                database.albumWithSongs(luckyItem.id).first()
+                            }
+                            albumWithSongs?.let {
+                                playerConnection.playQueue(LocalAlbumRadio(it))
+                            }
+                        }
+                        is Artist -> {}
+                        is Playlist -> {}
+                    }
+                } else {
+                    when (val luckyItem = allYtItems.random()) {
+                        is SongItem -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
+                        is AlbumItem -> playerConnection.playQueue(YouTubeAlbumRadio(luckyItem.playlistId))
+                        is ArtistItem -> luckyItem.radioEndpoint?.let {
+                            playerConnection.playQueue(YouTubeQueue(it))
+                        }
+                        is PlaylistItem -> luckyItem.playEndpoint?.let {
+                            playerConnection.playQueue(YouTubeQueue(it))
+                        }
+                        is PodcastItem -> luckyItem.playEndpoint?.let {
+                            playerConnection.playQueue(YouTubeQueue(it))
+                        }
+                        is EpisodeItem -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
+                    }
+                }
+            }
+        }
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val scrollToTop =
         backStackEntry?.savedStateHandle?.getStateFlow("scrollToTop", false)?.collectAsState()
@@ -584,10 +629,7 @@ fun HomeScreen(
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
         ) {
             item(key = "home_greeting") {
-                HomeGreeting(
-                    avatarUrl = url,
-                    onClick = { navController.navigate("account") },
-                )
+                HomeGreeting(onShuffle = onShuffle)
             }
 
             // Two-column quick-pick song grid + streak card, mirroring the reference home.
@@ -1847,45 +1889,7 @@ item(key = "speed_dial_shuffle") {
             visible = allLocalItems.isNotEmpty() || allYtItems.isNotEmpty(),
             lazyListState = lazylistState,
             icon = R.drawable.shuffle,
-            onClick = {
-                val local = when {
-                    allLocalItems.isNotEmpty() && allYtItems.isNotEmpty() -> Random.nextFloat() < 0.5
-                    allLocalItems.isNotEmpty() -> true
-                    else -> false
-                }
-                scope.launch(Dispatchers.Main) {
-                    if (local) {
-                        when (val luckyItem = allLocalItems.random()) {
-                            is Song -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
-                            is Album -> {
-                                val albumWithSongs = withContext(Dispatchers.IO) {
-                                    database.albumWithSongs(luckyItem.id).first()
-                                }
-                                albumWithSongs?.let {
-                                    playerConnection.playQueue(LocalAlbumRadio(it))
-                                }
-                            }
-                            is Artist -> {}
-                            is Playlist -> {}
-                        }
-                    } else {
-                        when (val luckyItem = allYtItems.random()) {
-                            is SongItem -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
-                            is AlbumItem -> playerConnection.playQueue(YouTubeAlbumRadio(luckyItem.playlistId))
-                            is ArtistItem -> luckyItem.radioEndpoint?.let {
-                                playerConnection.playQueue(YouTubeQueue(it))
-                            }
-                            is PlaylistItem -> luckyItem.playEndpoint?.let {
-                                playerConnection.playQueue(YouTubeQueue(it))
-                            }
-                            is PodcastItem -> luckyItem.playEndpoint?.let {
-                                playerConnection.playQueue(YouTubeQueue(it))
-                            }
-                            is EpisodeItem -> playerConnection.playQueue(YouTubeQueue.radio(luckyItem.toMediaMetadata()))
-                        }
-                    }
-                }
-            },
+            onClick = onShuffle,
             onRecognitionClick = {
                 navController.navigate("recognition")
             }
@@ -1896,69 +1900,65 @@ item(key = "speed_dial_shuffle") {
 }
 
 /**
- * The first thing on Home: a large time-of-day greeting. Tapping it opens the account,
- * and the avatar is the quick way into the profile.
+ * The first thing on Home, styled like the reference: today's date in small grey, a big
+ * bold page title and a floating "Acak" (shuffle) pill in the top-right corner.
  */
 @Composable
 private fun HomeGreeting(
-    avatarUrl: String?,
-    onClick: () -> Unit,
+    onShuffle: () -> Unit,
 ) {
-    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val greeting = stringResource(
-        when (hour) {
-            in 5..11 -> R.string.home_greeting_morning
-            in 12..16 -> R.string.home_greeting_afternoon
-            in 17..21 -> R.string.home_greeting_evening
-            else -> R.string.home_greeting_night
-        },
-    )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    val dateText = remember {
+        java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale("in", "ID"))
+            .format(java.util.Calendar.getInstance().time)
+    }
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+            .padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable(onClick = onShuffle)
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.shuffle),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.shuffle),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Text(
-            text = greeting,
+            text = dateText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.home),
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.Bold,
-                fontSize = 34.sp,
-                lineHeight = 38.sp,
+                fontSize = 40.sp,
+                lineHeight = 44.sp,
             ),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        ) {
-            if (avatarUrl != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(avatarUrl)
-                        .diskCachePolicy(CachePolicy.ENABLED)
-                        .crossfade(false)
-                        .build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Icon(
-                    painter = painterResource(R.drawable.person),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
     }
 }
 

@@ -16,7 +16,7 @@
     <string name="update_available_title">Update available</string>
     <string name="app_description">Music streaming application</string>
     <!-- Bottom navigation -->
-    <string name="home">Home</string>
+    <string name="home">Beranda</string>
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
     <string name="albums">Albums</string>
@@ -151,7 +151,7 @@
     <!-- Search -->
     <string name="search_yt_music">Search YouTube Music…</string>
     <string name="search_library">Search library…</string>
-    <string name="filter_library">Library</string>
+    <string name="filter_library">Pustaka</string>
     <string name="filter_liked">Liked</string>
     <string name="filter_downloaded">Downloaded</string>
     <string name="filter_all">All</string>
@@ -224,7 +224,7 @@
     <string name="playlist_add_local_to_synced_note">Adding local songs to synced playlists is not supported</string>
     <!-- Button -->
     <string name="retry">Retry</string>
-    <string name="shuffle">Shuffle</string>
+    <string name="shuffle">Acak</string>
     <string name="repeat">Repeat</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
