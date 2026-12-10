@@ -1968,9 +1968,9 @@ private fun HomeGreeting(
  */
 @Composable
 private fun HomeSongQuickGrid(
-    songs: List<SongItem>,
+    songs: List<Song>,
     glass: Boolean,
-    onSongClick: (SongItem) -> Unit,
+    onSongClick: (Song) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -2002,7 +2002,7 @@ private fun HomeSongQuickGrid(
 
 @Composable
 private fun HomeSongQuickCard(
-    song: SongItem,
+    song: Song,
     glass: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -2021,7 +2021,7 @@ private fun HomeSongQuickCard(
     ) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(song.thumbnail.replace(Regex("w\\d+-h\\d+"), "w120-h120"))
+                .data(song.thumbnailUrl?.replace(Regex("w\\d+-h\\d+"), "w120-h120"))
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .crossfade(false)
                 .build(),
