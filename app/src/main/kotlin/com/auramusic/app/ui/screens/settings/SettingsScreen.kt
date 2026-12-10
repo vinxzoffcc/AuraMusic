@@ -276,19 +276,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
-                        onClick = {
-                            try {
-                                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(intent)
-                            } catch (e: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.open_app_settings_error,
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
+                        onClick = { navController.navigate("settings/dynamic_island") }
                     )
                 )
                 if (isAndroid12OrLater) {

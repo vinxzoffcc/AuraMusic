@@ -9,7 +9,6 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import android.graphics.PixelFormat
 import android.view.Gravity
 import android.view.View
@@ -20,6 +19,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,7 +75,16 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import coil3.compose.AsyncImage
 import com.auramusic.app.R
+import com.auramusic.app.constants.VibraIslandCornerRadiusKey
+import com.auramusic.app.constants.VibraIslandEnabledKey
+import com.auramusic.app.constants.VibraIslandHeightKey
+import com.auramusic.app.constants.VibraIslandOpacityKey
+import com.auramusic.app.constants.VibraIslandShowArtistKey
+import com.auramusic.app.constants.VibraIslandShowButtonsKey
+import com.auramusic.app.constants.VibraIslandShowProgressKey
+import com.auramusic.app.constants.VibraIslandWidthKey
 import com.auramusic.app.playback.MusicService
+import com.auramusic.app.utils.rememberPreference
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
@@ -159,7 +169,9 @@ class VibraIslandAccessibilityService : AccessibilityService() {
         if (progressJob == null) startProgressLoop()
 
         scope.launch {
-            state.collect { updateOverlayVisibility(it.hasMedia) }
+            // The island rides along with playback: it only appears while a track is
+            // actually playing, and disappears the moment playback is paused or stopped.
+            state.collect { updateOverlayVisibility(it.isPlaying) }
         }
     }
 
@@ -249,14 +261,15 @@ class VibraIslandAccessibilityService : AccessibilityService() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            // Sit right up against the top edge (the camera / status-bar strip) instead of
-            // floating below it, so it reads like an iPhone Dynamic Island around the cutout.
-            val islandHeightPx = (36 * resources.displayMetrics.density).toInt()
-            y = ((statusBarHeightPx() - islandHeightPx) / 2).coerceAtLeast(0)
+            // Hug the very top edge of the screen so the pill wraps the camera / status-bar
+            // strip exactly like an iPhone Dynamic Island, instead of floating below it.
+            y = 0
         }
 
         runCatching { windowManager.addView(composeView, params) }
@@ -279,13 +292,6 @@ class VibraIslandAccessibilityService : AccessibilityService() {
 
     private fun skipPrevious() {
         controller?.seekToPreviousMediaItem()
-    }
-
-    private fun statusBarHeightPx(): Int {
-        val res: Resources = resources
-        val id = res.getIdentifier("status_bar_height", "dimen", "android")
-        val height = if (id > 0) res.getDimensionPixelSize(id) else 0
-        return if (height > 0) height else (24 * res.displayMetrics.density).toInt()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
@@ -324,7 +330,16 @@ private fun IslandOverlayContent(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
 ) {
-    if (!state.hasMedia) return
+    val enabled by rememberPreference(VibraIslandEnabledKey, defaultValue = true)
+    if (!enabled || !state.isPlaying) return
+
+    val cornerRadius by rememberPreference(VibraIslandCornerRadiusKey, defaultValue = 26f)
+    val opacity by rememberPreference(VibraIslandOpacityKey, defaultValue = 100f)
+    val compactWidth by rememberPreference(VibraIslandWidthKey, defaultValue = 190f)
+    val pillHeight by rememberPreference(VibraIslandHeightKey, defaultValue = 44f)
+    val showArtist by rememberPreference(VibraIslandShowArtistKey, defaultValue = true)
+    val showProgress by rememberPreference(VibraIslandShowProgressKey, defaultValue = true)
+    val showButtons by rememberPreference(VibraIslandShowButtonsKey, defaultValue = true)
 
     var expanded by remember { mutableStateOf(false) }
     val targetProgress = if (state.duration > 0) {
@@ -338,41 +353,49 @@ private fun IslandOverlayContent(
         label = "islandProgress",
     )
 
+    val pane = Color.Black.copy(alpha = (opacity / 100f).coerceIn(0.05f, 1f))
+    val shape = RoundedCornerShape(if (expanded) (cornerRadius + 6f).dp else cornerRadius.dp)
+
     Box(modifier = Modifier, contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
-                .padding(top = 6.dp)
-                .width(if (expanded) 340.dp else 208.dp)
-                .clip(RoundedCornerShape(if (expanded) 30.dp else 24.dp))
-                .background(Color.Black)
+                .width(if (expanded) 340.dp else compactWidth.dp)
+                .heightIn(min = pillHeight.dp)
+                .clip(shape)
+                .background(pane)
+                .border(width = 1.dp, color = Color.White.copy(alpha = 0.10f), shape = shape)
                 .animateContentSize()
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IslandArtwork(url = state.artworkUrl, size = 28.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.height((pillHeight - 16f).coerceAtLeast(24f).dp),
+            ) {
+                IslandArtwork(url = state.artworkUrl, size = if (expanded) 34.dp else 28.dp)
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = state.title.orEmpty(),
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .basicMarquee(),
-                )
-                IconButton(onClick = onTogglePlay, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        painter = painterResource(
-                            if (state.isPlaying) R.drawable.pause else R.drawable.play
-                        ),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp),
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = state.title.orEmpty(),
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.basicMarquee(),
                     )
+                    if (showArtist && !state.artist.isNullOrBlank()) {
+                        Text(
+                            text = state.artist.orEmpty(),
+                            color = Color.White.copy(alpha = 0.6f),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                IslandEqualizer()
             }
 
             if (expanded) {
@@ -389,7 +412,7 @@ private fun IslandOverlayContent(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (!state.artist.isNullOrBlank()) {
+                        if (showArtist && !state.artist.isNullOrBlank()) {
                             Text(
                                 text = state.artist,
                                 color = Color.White.copy(alpha = 0.7f),
@@ -400,27 +423,30 @@ private fun IslandOverlayContent(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White.copy(alpha = 0.22f)),
-                ) {
+                if (showProgress) {
+                    Spacer(modifier = Modifier.height(10.dp))
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(progress)
-                            .fillMaxHeight()
-                            .background(Color.White),
-                    )
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(Color.White.copy(alpha = 0.22f)),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(progress)
+                                .fillMaxHeight()
+                                .background(Color.White),
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                if (showButtons) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                     IconButton(onClick = onPrevious, modifier = Modifier.size(40.dp)) {
                         Icon(
                             painter = painterResource(R.drawable.skip_previous),
@@ -439,13 +465,14 @@ private fun IslandOverlayContent(
                             modifier = Modifier.size(30.dp),
                         )
                     }
-                    IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
-                        Icon(
-                            painter = painterResource(R.drawable.skip_next),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp),
-                        )
+                        IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                painter = painterResource(R.drawable.skip_next),
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -454,7 +481,27 @@ private fun IslandOverlayContent(
 }
 
 @Composable
+private fun IslandEqualizer() {
+    val heights = listOf(9.dp, 15.dp, 7.dp, 12.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        heights.forEach { h ->
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(h)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color.White),
+            )
+        }
+    }
+}
+
+@Composable
 private fun IslandArtwork(url: String?, size: Dp) {
+    val shape = RoundedCornerShape(percent = 30)
     if (!url.isNullOrBlank()) {
         AsyncImage(
             model = url,
@@ -462,16 +509,22 @@ private fun IslandArtwork(url: String?, size: Dp) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape),
+                .clip(shape),
         )
     } else {
-        Icon(
-            painter = painterResource(R.drawable.ic_vibra_logo),
-            contentDescription = null,
-            tint = Color.White,
+        Box(
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape),
-        )
+                .clip(shape)
+                .background(Color.White.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_vibra_logo),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(size * 0.6f),
+            )
+        }
     }
 }
