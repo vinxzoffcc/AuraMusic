@@ -169,6 +169,7 @@ import com.auramusic.app.playback.queues.YouTubeQueue
 import com.auramusic.app.ui.component.AccountSettingsDialog
 import com.auramusic.app.ui.component.AppNavigationBar
 import com.auramusic.app.ui.component.AppNavigationRail
+import com.auramusic.app.ui.component.AppDynamicIsland
 import com.auramusic.app.ui.component.BottomSheetMenu
 import com.auramusic.app.ui.component.BottomSheetPage
 import com.auramusic.app.ui.component.LocalBottomSheetPageState
@@ -1471,6 +1472,17 @@ class MainActivity : ComponentActivity() {
                      }
                     VideoPlayerOverlay(
                         onChannelClick = onChannelClick,
+                    )
+                }
+
+                // In-app "Dynamic Island": floats over the top of the screen while a
+                // track is loaded, matching the system-wide island overlay. Hidden while
+                // the video overlay owns the screen so the two never stack.
+                val musicPlayerConnection = playerConnection
+                if (musicPlayerConnection != null && !videoOverlayVisible) {
+                    AppDynamicIsland(
+                        playerConnection = musicPlayerConnection,
+                        modifier = Modifier.align(Alignment.TopCenter),
                     )
                 }
 

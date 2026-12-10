@@ -57,12 +57,18 @@ import coil3.compose.AsyncImage
 import com.auramusic.app.R
 import com.auramusic.app.playback.PlayerConnection
 import com.auramusic.app.ui.utils.resize
+import com.auramusic.app.utils.makeTimeString
 import kotlinx.coroutines.delay
 
 /**
  * iOS-style "Dynamic Island" pinned to the top of the screen. It only appears
  * while something is playing/loaded: a compact pill when collapsed, and a wider
  * control card when tapped.
+ *
+ * The expanded card follows the Auvalys-style layout — artwork, title + artist,
+ * the current lyric line, a seek/progress row with timestamps on both ends, and
+ * a transport row — while keeping Vibra's own accent on the play button so the
+ * two apps never look identical.
  */
 @Composable
 fun AppDynamicIsland(
@@ -74,6 +80,7 @@ fun AppDynamicIsland(
     val canSkipNext by playerConnection.canSkipNext.collectAsState()
     val canSkipPrevious by playerConnection.canSkipPrevious.collectAsState()
     val playbackState by playerConnection.playbackState.collectAsState()
+    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
 
     var expanded by remember { mutableStateOf(false) }
 
@@ -95,13 +102,17 @@ fun AppDynamicIsland(
         label = "islandProgress",
     )
 
+    val lyricLine = remember(lyricsEntity, position) {
+        currentLyricLine(lyricsEntity?.lyrics, position)
+    }
+
     val cardWidth by animateDpAsState(
-        targetValue = if (expanded) 340.dp else 200.dp,
+        targetValue = if (expanded) 356.dp else 212.dp,
         animationSpec = tween(durationMillis = 300),
         label = "islandWidth",
     )
     val cornerRadius by animateDpAsState(
-        targetValue = if (expanded) 28.dp else 18.dp,
+        targetValue = if (expanded) 30.dp else 22.dp,
         animationSpec = tween(durationMillis = 300),
         label = "islandCorner",
     )
@@ -115,22 +126,26 @@ fun AppDynamicIsland(
         modifier = modifier,
     ) {
         mediaMetadata?.let { metadata ->
-            val artSize = if (expanded) 56.dp else 22.dp
+            val artwork = if (expanded) 54.dp else 30.dp
             Column(
                 modifier = Modifier
                     .width(cardWidth)
                     .animateContentSize()
                     .clip(RoundedCornerShape(cornerRadius))
-                    .background(Color.Black.copy(alpha = 0.88f))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(cornerRadius))
+                    .background(Color.Black.copy(alpha = 0.90f))
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = 0.12f),
+                        RoundedCornerShape(cornerRadius),
+                    )
                     .clickable { expanded = !expanded }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val thumbnailUrl = remember(metadata.thumbnailUrl, expanded) {
                         metadata.thumbnailUrl?.resize(
-                            if (expanded) 128 else 64,
-                            if (expanded) 128 else 64,
+                            if (expanded) 144 else 72,
+                            if (expanded) 144 else 72,
                         )
                     }
                     AsyncImage(
@@ -138,16 +153,16 @@ fun AppDynamicIsland(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(artSize)
-                            .clip(RoundedCornerShape(if (expanded) 12.dp else 6.dp)),
+                            .size(artwork)
+                            .clip(RoundedCornerShape(if (expanded) 15.dp else 9.dp)),
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = metadata.title,
                             color = Color.White,
-                            fontSize = if (expanded) 14.sp else 13.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = if (expanded) 15.sp else 13.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.basicMarquee(
@@ -156,26 +171,47 @@ fun AppDynamicIsland(
                                 velocity = 30.dp,
                             ),
                         )
-                        AnimatedVisibility(visible = expanded) {
+                        Text(
+                            text = metadata.artists.joinToString { it.name },
+                            color = Color.White.copy(alpha = 0.65f),
+                            fontSize = if (expanded) 12.sp else 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (expanded && !lyricLine.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = metadata.artists.joinToString { it.name },
-                                color = Color.White.copy(alpha = 0.7f),
+                                text = lyricLine.orEmpty(),
+                                color = MaterialTheme.colorScheme.primary,
                                 fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    if (!expanded) {
+                    if (expanded) {
+                        IconButton(
+                            onClick = { /* handled by the host player screen */ },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_lyrics),
+                                contentDescription = "Lyrics",
+                                tint = Color.White.copy(alpha = 0.85f),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
                         IconButton(
                             onClick = { togglePlayPause(playerConnection, playbackState) },
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(30.dp),
                         ) {
                             Icon(
                                 painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
                                 contentDescription = "Play or pause",
                                 tint = Color.White,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                         }
                     }
@@ -183,23 +219,60 @@ fun AppDynamicIsland(
 
                 AnimatedVisibility(visible = expanded) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(3.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.2f)),
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            Text(
+                                text = makeTimeString(position),
+                                color = Color.White.copy(alpha = 0.70f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(progress.coerceIn(0f, 1f))
-                                    .height(3.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
+                                    .weight(1f)
+                                    .height(18.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.22f)),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(progress.coerceIn(0f, 1f)),
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(11.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.White),
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "-" + makeTimeString((duration - position).coerceAtLeast(0L)),
+                                color = Color.White.copy(alpha = 0.70f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
                             )
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -213,15 +286,22 @@ fun AppDynamicIsland(
                                     painter = painterResource(R.drawable.skip_previous),
                                     contentDescription = "Previous",
                                     tint = Color.White,
-                                    modifier = Modifier.size(26.dp),
+                                    modifier = Modifier.size(28.dp),
                                 )
                             }
-                            IconButton(onClick = { togglePlayPause(playerConnection, playbackState) }) {
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .clickable { togglePlayPause(playerConnection, playbackState) },
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Icon(
                                     painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
                                     contentDescription = "Play or pause",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(34.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(24.dp),
                                 )
                             }
                             IconButton(
@@ -232,7 +312,7 @@ fun AppDynamicIsland(
                                     painter = painterResource(R.drawable.skip_next),
                                     contentDescription = "Next",
                                     tint = Color.White,
-                                    modifier = Modifier.size(26.dp),
+                                    modifier = Modifier.size(28.dp),
                                 )
                             }
                         }
@@ -250,4 +330,34 @@ private fun togglePlayPause(playerConnection: PlayerConnection, playbackState: I
     } else {
         playerConnection.togglePlayPause()
     }
+}
+
+/**
+ * Picks the lyric line that should be highlighted for [positionMs] out of an LRC
+ * (or timestamped) lyrics string. Returns null when the lyrics are plain text or
+ * empty, in which case the island simply shows no lyric row.
+ */
+private fun currentLyricLine(lyrics: String?, positionMs: Long): String? {
+    if (lyrics.isNullOrBlank()) return null
+    var best: String? = null
+    var bestTime = -1L
+    for (raw in lyrics.lineSequence()) {
+        val line = raw.trim()
+        if (!line.startsWith("[")) continue
+        val close = line.indexOf(']')
+        if (close <= 1) continue
+        val stamp = line.substring(1, close)
+        val parts = stamp.split(':')
+        if (parts.size < 2) continue
+        val minutes = parts[0].toLongOrNull() ?: continue
+        val seconds = parts[1].replace(',', '.').toDoubleOrNull() ?: continue
+        val timeMs = minutes * 60_000L + (seconds * 1000L).toLong()
+        val text = line.substring(close + 1).trim()
+        if (text.isEmpty()) continue
+        if (timeMs in (bestTime + 1)..positionMs) {
+            bestTime = timeMs
+            best = text
+        }
+    }
+    return best
 }
