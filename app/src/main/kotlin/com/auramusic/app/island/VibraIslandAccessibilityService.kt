@@ -253,7 +253,10 @@ class VibraIslandAccessibilityService : AccessibilityService() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = statusBarHeightPx()
+            // Sit right up against the top edge (the camera / status-bar strip) instead of
+            // floating below it, so it reads like an iPhone Dynamic Island around the cutout.
+            val islandHeightPx = (36 * resources.displayMetrics.density).toInt()
+            y = ((statusBarHeightPx() - islandHeightPx) / 2).coerceAtLeast(0)
         }
 
         runCatching { windowManager.addView(composeView, params) }

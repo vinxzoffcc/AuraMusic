@@ -230,7 +230,7 @@ fun AppearanceSettings(
     )
     val (liquidGlassEnabled, onLiquidGlassEnabledChange) = rememberPreference(
         LiquidGlassEffectKey,
-        defaultValue = false
+        defaultValue = true
     )
     val (liquidGlassBlurRadius, onLiquidGlassBlurRadiusChange) = rememberPreference(
         LiquidGlassBlurRadiusKey,
@@ -246,15 +246,15 @@ fun AppearanceSettings(
     )
     val (liquidGlassApplyHomeCards, onLiquidGlassApplyHomeCardsChange) = rememberPreference(
         LiquidGlassApplyHomeCardsKey,
-        defaultValue = false
+        defaultValue = true
     )
     val (liquidGlassApplyPlayer, onLiquidGlassApplyPlayerChange) = rememberPreference(
         LiquidGlassApplyPlayerKey,
-        defaultValue = false
+        defaultValue = true
     )
     val (liquidGlassApplyNavBar, onLiquidGlassApplyNavBarChange) = rememberPreference(
         LiquidGlassApplyNavBarKey,
-        defaultValue = false
+        defaultValue = true
     )
     val (homeLayoutMode, onHomeLayoutModeChange) = rememberEnumPreference(
         HomeLayoutModeKey,

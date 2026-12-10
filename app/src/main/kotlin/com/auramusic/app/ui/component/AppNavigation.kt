@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +38,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,6 +141,14 @@ fun AppNavigationBar(
         MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
     }
 
+    // Set while a finger drags across the bar (-1 when idle) so the highlight can follow it.
+    var dragIndex by remember { mutableStateOf(-1) }
+    val barScale by animateFloatAsState(
+        targetValue = if (dragIndex >= 0) 0.985f else 1f,
+        animationSpec = tween(durationMillis = 160),
+        label = "navBarScale",
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -146,22 +159,28 @@ fun AppNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (slimNav) 48.dp else 64.dp)
+                .graphicsLayer {
+                    scaleX = barScale
+                    scaleY = barScale
+                }
                 .liquidGlass(RoundedCornerShape(30.dp)),
             contentAlignment = Alignment.Center,
         ) {
             val itemWidth = maxWidth / navigationItems.size
+            val itemWidthPx = with(LocalDensity.current) { itemWidth.toPx() }
             val selectedIndex = navigationItems.indexOfFirst { screen ->
                 isRouteSelected(currentRoute, screen.route, navigationItems)
             }
+            val indicatorTarget = if (dragIndex >= 0) dragIndex else selectedIndex
 
-            // The highlight slides horizontally from one item to the next.
+            // The highlight slides horizontally (and follows a drag) from one item to the next.
             val indicatorOffset by animateDpAsState(
-                targetValue = itemWidth * selectedIndex.coerceAtLeast(0),
+                targetValue = itemWidth * indicatorTarget.coerceAtLeast(0),
                 animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
                 label = "navIndicatorOffset",
             )
             val indicatorAlpha by animateFloatAsState(
-                targetValue = if (selectedIndex >= 0) 1f else 0f,
+                targetValue = if (indicatorTarget >= 0) 1f else 0f,
                 animationSpec = tween(durationMillis = 220),
                 label = "navIndicatorAlpha",
             )
@@ -178,7 +197,33 @@ fun AppNavigationBar(
             )
 
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(navigationItems, itemWidthPx) {
+                        detectDragGestures(
+                            onDragStart = { offset ->
+                                dragIndex = (offset.x / itemWidthPx).toInt()
+                                    .coerceIn(0, navigationItems.lastIndex)
+                            },
+                            onDrag = { change, _ ->
+                                dragIndex = (change.position.x / itemWidthPx).toInt()
+                                    .coerceIn(0, navigationItems.lastIndex)
+                                change.consume()
+                            },
+                            onDragEnd = {
+                                val index = dragIndex
+                                if (index in navigationItems.indices) {
+                                    val screen = navigationItems[index]
+                                    onItemClick(
+                                        screen,
+                                        isRouteSelected(currentRoute, screen.route, navigationItems),
+                                    )
+                                }
+                                dragIndex = -1
+                            },
+                            onDragCancel = { dragIndex = -1 },
+                        )
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 navigationItems.forEach { screen ->

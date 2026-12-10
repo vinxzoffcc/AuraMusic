@@ -227,7 +227,7 @@ private fun NewMiniPlayer(
     }
     
     // Memoize colors
-    val liquidGlassEnabled by rememberPreference(LiquidGlassEffectKey, defaultValue = false)
+    val liquidGlassEnabled by rememberPreference(LiquidGlassEffectKey, defaultValue = true)
     val liquidGlassBlurRadius by rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 20f)
     val liquidGlassCornerRadius by rememberPreference(LiquidGlassCornerRadiusKey, defaultValue = 16f)
     val liquidGlassOpacity by rememberPreference(LiquidGlassOpacityKey, defaultValue = 0.15f)

@@ -97,6 +97,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -239,7 +240,7 @@ fun HomeScreen(
     val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
     val innerTubeOAuthToken by rememberPreference(InnerTubeOAuthTokenKey, "")
 
-    val glassApplyHomeCards by rememberPreference(LiquidGlassApplyHomeCardsKey, defaultValue = false)
+    val glassApplyHomeCards by rememberPreference(LiquidGlassApplyHomeCardsKey, defaultValue = true)
 
     val shouldShowWrappedCard by viewModel.showWrappedCard.collectAsState()
     val wrappedState by viewModel.wrappedManager.state.collectAsState()
@@ -584,10 +585,26 @@ fun HomeScreen(
         ) {
             item(key = "home_greeting") {
                 HomeGreeting(
-                    name = accountName,
                     avatarUrl = url,
                     onClick = { navController.navigate("account") },
                 )
+            }
+
+            // Two-column quick-pick song grid + streak card, mirroring the reference home.
+            quickPicks?.takeIf { it.isNotEmpty() }?.let { picks ->
+                item(key = "home_song_grid") {
+                    HomeSongQuickGrid(
+                        songs = picks.distinctBy { it.id }.take(6),
+                        glass = glassApplyHomeCards,
+                        onSongClick = { song ->
+                            playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                        },
+                    )
+                }
+            }
+
+            item(key = "home_streak") {
+                HomeStreakCard(glass = glassApplyHomeCards)
             }
 
             item(key = "home_search_bar") {
@@ -1879,13 +1896,11 @@ item(key = "speed_dial_shuffle") {
 }
 
 /**
- * The first thing on Home: who is listening and when. Tapping it opens the account,
- * and the avatar doubles as the way into a profile that used to be reachable only
- * from the account screen.
+ * The first thing on Home: a large time-of-day greeting. Tapping it opens the account,
+ * and the avatar is the quick way into the profile.
  */
 @Composable
 private fun HomeGreeting(
-    name: String?,
     avatarUrl: String?,
     onClick: () -> Unit,
 ) {
@@ -1903,23 +1918,20 @@ private fun HomeGreeting(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 2.dp),
+            .padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall,
+        Text(
+            text = greeting,
+            style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+                fontSize = 34.sp,
+                lineHeight = 38.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -1946,6 +1958,123 @@ private fun HomeGreeting(
                     modifier = Modifier.size(24.dp),
                 )
             }
+        }
+    }
+}
+
+/**
+ * A compact two-column grid of quick picks, laid out like the reference home: each cell is a
+ * horizontal pill with a square thumbnail on the left and the title on the right.
+ */
+@Composable
+private fun HomeSongQuickGrid(
+    songs: List<SongItem>,
+    glass: Boolean,
+    onSongClick: (SongItem) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        songs.chunked(2).forEach { rowSongs ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                rowSongs.forEach { song ->
+                    HomeSongQuickCard(
+                        song = song,
+                        glass = glass,
+                        onClick = { onSongClick(song) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // Keep the pairing stable when the last row only has a single card.
+                if (rowSongs.size == 1) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeSongQuickCard(
+    song: SongItem,
+    glass: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .height(58.dp)
+            .let { mod ->
+                if (glass) mod.liquidGlassFromPrefs()
+                else mod.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            }
+            .clickable(onClick = onClick)
+            .padding(end = 8.dp),
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(song.thumbnail.replace(Regex("w\\d+-h\\d+"), "w120-h120"))
+                .diskCachePolicy(CachePolicy.ENABLED)
+                .crossfade(false)
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .padding(4.dp)
+                .size(50.dp)
+                .clip(RoundedCornerShape(14.dp)),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = song.title,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * The listening-streak card shown on Home. Mirrors the one on the profile tab so both
+ * surfaces read the same.
+ */
+@Composable
+private fun HomeStreakCard(glass: Boolean) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .let { mod ->
+                if (glass) mod.liquidGlassFromPrefs()
+                else mod.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            }
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+    ) {
+        Text(text = "\uD83D\uDD25", fontSize = 26.sp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.streak_zero_title),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.streak_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

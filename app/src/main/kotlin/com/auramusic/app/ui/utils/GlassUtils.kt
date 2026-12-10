@@ -164,7 +164,7 @@ fun FrostedGlassCard(
  */
 @Composable
 fun Modifier.liquidGlassFromPrefs(): Modifier {
-    val enabled by rememberPreference(LiquidGlassEffectKey, defaultValue = false)
+    val enabled by rememberPreference(LiquidGlassEffectKey, defaultValue = true)
     val blurRadius by rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 20f)
     val cornerRadius by rememberPreference(LiquidGlassCornerRadiusKey, defaultValue = 16f)
     val opacity by rememberPreference(LiquidGlassOpacityKey, defaultValue = 0.15f)
@@ -185,7 +185,7 @@ fun LiquidGlassContainerFromPrefs(
     cornerRadius: Dp = 16.dp,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val enabled by rememberPreference(LiquidGlassEffectKey, defaultValue = false)
+    val enabled by rememberPreference(LiquidGlassEffectKey, defaultValue = true)
     LiquidGlassContainer(
         enabled = enabled,
         modifier = modifier,

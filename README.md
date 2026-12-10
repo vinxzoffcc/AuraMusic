@@ -1,7 +1,9 @@
 <div align="center">
 <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="160" height="160" style="display: block; margin: 0 auto"/>
-<h1>AuraMusic</h1>
+<h1>Vibra</h1>
 <p>A modern Android music player with YouTube Music integration, powerful audio features, Google Cast support, voice control, and a beautiful Material 3 interface. Works seamlessly on **Android phones, Android TV, and Google TV**.</p>
+
+<p><b>Web version:</b> <a href="https://vibra-music-nine.vercel.app/">vibra-music-nine.vercel.app</a></p>
 
 <h1>Screenshots</h1>
 
@@ -17,14 +19,14 @@
 <h1>Release numbers</h1>
 </div>
 
-[![Latest release](https://img.shields.io/github/v/release/TeamAuraMusic/AuraMusic?style=for-the-badge)](https://github.com/TeamAuraMusic/AuraMusic/releases)
-[![GitHub license](https://img.shields.io/github/license/TeamAuraMusic/AuraMusic?style=for-the-badge)](https://github.com/TeamAuraMusic/AuraMusic/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/TeamAuraMusic/AuraMusic/total?style=for-the-badge)](https://github.com/TeamAuraMusic/AuraMusic/releases)
+[![Latest release](https://img.shields.io/github/v/release/vinxzoffcc/AuraMusic?style=for-the-badge)](https://github.com/vinxzoffcc/AuraMusic/releases)
+[![GitHub license](https://img.shields.io/github/license/vinxzoffcc/AuraMusic?style=for-the-badge)](https://github.com/vinxzoffcc/AuraMusic/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/vinxzoffcc/AuraMusic/total?style=for-the-badge)](https://github.com/vinxzoffcc/AuraMusic/releases)
 
 <table align="center">
 <tr>
 <td bgcolor="#ffffff" align="center">
-<a href="https://trendshift.io/repositories/26041"><img src="https://trendshift.io/_next/static/media/logo.08us_eys-ayts.svg" alt="AuraMusic on Trendshift" height="32" /></a>
+<a href="https://trendshift.io/repositories/26041"><img src="https://trendshift.io/_next/static/media/logo.08us_eys-ayts.svg" alt="Vibra on Trendshift" height="32" /></a>
 </td>
 </tr>
 </table>
@@ -33,13 +35,13 @@
 
 [![Translation status](https://img.shields.io/weblate/progress/auramusic?style=for-the-badge&labelColor=0d1117)](https://hosted.weblate.org/engage/auramusic/)
 
-<h3>We use Weblate to translate AuraMusic. <a href="https://hosted.weblate.org/projects/auramusic/">Help us bring AuraMusic to more people!</a></h3>
+<h3>We use Weblate to translate Vibra. <a href="https://hosted.weblate.org/projects/auramusic/">Help us bring Vibra to more people!</a></h3>
 
 <a href="https://hosted.weblate.org/projects/auramusic/">
   <img src="https://hosted.weblate.org/widget/auramusic/horizontal-auto.svg" alt="Translation status" />
 </a>
 
-<h3>Thank you for helping translate AuraMusic!</h3>
+<h3>Thank you for helping translate Vibra!</h3>
 
 <h1>Join our community</h1>
 
@@ -70,7 +72,7 @@
 <table>
 <tr>
 <td align="center">
-<a href="https://github.com/TeamAuraMusic/AuraMusic/releases/latest/download/AuraMusic.apk"><img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="82"></a>
+<a href="https://github.com/vinxzoffcc/AuraMusic/releases/latest/download/Vibramusic.apk"><img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="82"></a>
 </td>
 </tr>
 </table>
@@ -206,7 +208,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/TeamAuraMusic/AuraMusic.git
+git clone https://github.com/vinxzoffcc/AuraMusic.git
 cd AuraMusic
 
 # Setup API keys (optional)
@@ -273,8 +275,8 @@ If you'd like to support my work, you can donate via PayPal or Liberapay:
 
 **Contributors**
 
-<a href="https://github.com/TeamAuraMusic/AuraMusic/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=TeamAuraMusic/AuraMusic" alt="Contributors"/>
+<a href="https://github.com/vinxzoffcc/AuraMusic/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=vinxzoffcc/AuraMusic" alt="Contributors"/>
 </a>
 
 **Credits:**
@@ -283,7 +285,7 @@ If you'd like to support my work, you can donate via PayPal or Liberapay:
 - [**RushLyrics**](https://github.com/shub39/Rush) – Additional lyrics data
 - [**Better Lyrics**](https://better-lyrics.boidu.dev) – Time-synced lyrics with word-by-word highlighting
 - [**SimpMusic Lyrics**](https://github.com/maxrave-dev/SimpMusic) – Lyrics data via SimpMusic API
-- [**AuraMusicServer**](https://github.com/TeamAuraMusic/AuraMusicServer) – Listen together implementation
+- [**AuraMusicServer**](https://github.com/vinxzoffcc/AuraMusicServer) – Listen together implementation
 - [**MusicRecognizer**](https://github.com/aleksey-saenko/MusicRecognizer) – Music recognition and Shazam API
 - [**Flow**](https://github.com/A-EDev/Flow) - Extract videos from YouTube 
 - [**Vosk**](https://github.com/alphacep/vosk-api) - Offline wake word recognition

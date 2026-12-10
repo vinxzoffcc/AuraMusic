@@ -337,7 +337,7 @@ fun AboutScreen(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier
                                 .size(44.dp)
-                                .clickable { uriHandler.openUri("https://www.auramusic.site/") }
+                                .clickable { uriHandler.openUri("https://vibra-music-nine.vercel.app/") }
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Icon(
